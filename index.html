@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026马年新春倒计时</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        springRed: '#D92121',
+                        gold: '#FFD700',
+                        darkRed: '#B31212',
+                        cream: '#FFF8DC',
+                        inkBlack: '#2C2C2C',
+                        inkGray: '#6B7280',
+                        cyberBlue: '#00F0FF',
+                        cyberPurple: '#9D00FF',
+                        cyberDark: '#12141D',
+                        warmOrange: '#FF8C42',
+                        warmCream: '#FFF4E9',
+                        warmBrown: '#8B4513',
+                        retroBrown: '#7A4024',
+                        retroPaper: '#F5EFE0',
+                        retroRed: '#A62121',
+                    },
+                    fontFamily: {
+                        kai: ['KaiTi', 'STKaiti', 'serif'],
+                        song: ['SimSun', 'STSong', 'serif'],
+                        maobi: ['"Ma Shan Zheng"', '"Li Shu"', '"ZCOOL KuaiLe"', 'cursive', 'sans-serif'],
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                        retro: ['"SimHei"', '"Microsoft YaHei"', 'serif'],
+                        // 新增预设字体
+                        yahei: ['"Microsoft YaHei"', 'sans-serif'],
+                        consolas: ['Consolas', 'Monaco', 'monospace'],
+                        comic: ['"Comic Sans MS"', 'cursive', 'sans-serif']
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow-gold {
+                text-shadow: 0 0 5px #FFD700, 0 0 10px #FFD700;
+            }
+            .text-shadow-red {
+                text-shadow: 0 0 3px #D92121, 0 0 8px #D92121;
+            }
+            .text-shadow-cyber {
+                text-shadow: 0 0 5px #00F0FF, 0 0 10px #9D00FF;
+            }
+            .text-shadow-retro {
+                text-shadow: 0 2px 4px rgba(122, 64, 36, 0.3);
+            }
+            .bg-gradient-spring {
+                background: linear-gradient(135deg, #D92121 0%, #B31212 50%, #8B0000 100%);
+            }
+            .bg-gradient-ink {
+                background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 50%, #D1D5DB 100%);
+                background-image: url(https://picsum.photos/id/189/1920/1080), linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 50%, #D1D5DB 100%);
+                background-blend-mode: overlay;
+                background-size: cover;
+                background-position: center;
+                background-attachment: fixed;
+            }
+            .bg-gradient-cyber {
+                background: linear-gradient(135deg, #12141D 0%, #1E2230 50%, #2D2F40 100%);
+            }
+            .bg-gradient-warm {
+                background: linear-gradient(135deg, #FFF4E9 0%, #FFE8D6 50%, #FFD8B8 100%);
+            }
+            .bg-gradient-retro {
+                background: linear-gradient(135deg, #F5EFE0 0%, #E8DCC5 50%, #D9C7A8 100%);
+            }
+            .bg-retro-calendar {
+                background: linear-gradient(180deg, #F9F3E6 0%, #F5EFE0 100%);
+                box-shadow: 0 4px 8px rgba(122, 64, 36, 0.2);
+            }
+            .snowflake {
+                position: fixed;
+                top: -10px;
+                z-index: 9999;
+                pointer-events: none;
+                animation: snowfall linear infinite;
+            }
+            .firework {
+                position: absolute;
+                width: 5px;
+                height: 5px;
+                border-radius: 50%;
+                animation: firework-animation linear forwards;
+            }
+            .theme-btn {
+                transition: all 0.3s ease;
+            }
+            .theme-btn.active {
+                transform: scale(1.1);
+                box-shadow: 0 0 10px currentColor;
+            }
+            .snow-toggle-btn {
+                transition: all 0.3s ease;
+                z-index: 20;
+            }
+            .snow-toggle-btn:hover {
+                transform: scale(1.15);
+                box-shadow: 0 0 8px currentColor;
+            }
+            .spring-special {
+                transition: all 0.3s ease;
+            }
+            .spring-special:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            }
+            /* 翻页动画容器 - 优化定位和高度 */
+            .flip-container {
+                position: relative;
+                perspective: 1000px;
+                height: 90px;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto;
+            }
+            .flip-card {
+                position: relative;
+                transform-style: preserve-3d;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .flip-card.flipping {
+                animation: flip 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            }
+            .flip-front, .flip-back {
+                backface-visibility: hidden;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .flip-back {
+                transform: rotateX(180deg);
+            }
+            /* 自定义面板样式 */
+            .custom-btn {
+                transition: all 0.3s ease;
+                z-index: 20;
+            }
+            .custom-btn:hover {
+                transform: scale(1.15);
+                box-shadow: 0 0 10px currentColor;
+            }
+            .custom-panel {
+                position: fixed;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                max-width: 400px;
+                background: white;
+                border-top-right-radius: 16px;
+                border-top-left-radius: 16px;
+                box-shadow: 0 -2px 16px rgba(0,0,0,0.15);
+                z-index: 30;
+                transform: translateY(100%);
+                transition: transform 0.3s ease-in-out;
+            }
+            .custom-panel.show {
+                transform: translateY(0);
+            }
+            .custom-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 25;
+                display: none;
+            }
+            .custom-overlay.show {
+                display: block;
+            }
+            .font-option {
+                transition: all 0.2s ease;
+                cursor: pointer;
+            }
+            .font-option.active {
+                background-color: rgba(217, 33, 33, 0.2);
+                border-color: #D92121;
+                font-weight: bold;
+            }
+            .theme-preset-option {
+                transition: all 0.2s ease;
+                cursor: pointer;
+            }
+            .theme-preset-option.active {
+                background-color: rgba(217, 33, 33, 0.2);
+                border-color: #D92121;
+                font-weight: bold;
+            }
+        }
+
+        @keyframes snowfall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes firework-animation {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.8; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes flip {
+            0% { transform: rotateX(0deg); }
+            100% { transform: rotateX(180deg); }
+        }
+
+        .countdown-item {
+            animation: pulse 2s ease-in-out infinite;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+    </style>
+</head>
+<body id="body" class="bg-gradient-spring min-h-screen flex flex-col items-center justify-center px-4 py-8 md:py-12 overflow-hidden relative transition-all duration-500">
+    <div id="snow-container"></div>
+    <div id="firework-container" class="absolute inset-0 pointer-events-none"></div>
+    <!-- 自定义面板遮罩 -->
+    <div id="custom-overlay" class="custom-overlay" onclick="toggleCustomPanel()"></div>
+
+    <!-- 风格切换按钮组 -->
+    <div class="absolute top-4 right-4 z-20 flex flex-wrap gap-2 justify-end max-w-xs">
+        <button id="theme-spring" class="theme-btn active px-3 py-1.5 rounded-full bg-springRed text-white text-sm" onclick="changeTheme('spring')">经典红金</button>
+        <button id="theme-ink" class="theme-btn px-3 py-1.5 rounded-full bg-inkBlack text-white text-sm" onclick="changeTheme('ink')">水墨国风</button>
+        <button id="theme-cyber" class="theme-btn px-3 py-1.5 rounded-full bg-cyberDark text-cyberBlue text-sm" onclick="changeTheme('cyber')">科技赛博</button>
+        <button id="theme-warm" class="theme-btn px-3 py-1.5 rounded-full bg-warmCream text-warmBrown text-sm" onclick="changeTheme('warm')">温馨暖冬</button>
+        <button id="theme-retro" class="theme-btn px-3 py-1.5 rounded-full bg-retroBrown text-retroPaper text-sm" onclick="changeTheme('retro')">复古日历</button>
+    </div>
+
+    <!-- 雪花开关按钮 -->
+    <button id="snow-toggle" class="snow-toggle-btn absolute bottom-4 right-4 px-5 py-2.5 rounded-full flex items-center gap-2 text-sm font-medium" onclick="toggleSnow()">
+        <i class="fa fa-snowflake-o"></i>
+        <span>关闭雪花</span>
+    </button>
+
+    <!-- 左下角自定义按钮 -->
+    <button id="custom-btn" class="custom-btn absolute bottom-4 left-4 px-5 py-2.5 rounded-full flex items-center gap-2 text-sm font-medium bg-gold text-springRed" onclick="toggleCustomPanel()">
+        <i class="fa fa-pencil"></i>
+        <span>自定义设置</span>
+    </button>
+
+    <!-- 自定义面板 -->
+    <div id="custom-panel" class="custom-panel p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold text-inkBlack">自定义配置</h3>
+            <button class="text-gray-500 hover:text-gray-700" onclick="toggleCustomPanel()">
+                <i class="fa fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <!-- 祝福语修改模块 -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold text-inkBlack mb-3">修改祝福语</h4>
+            <div class="flex items-center gap-2">
+                <button id="reset-blessing" class="px-3 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors" onclick="resetBlessing()">默认</button>
+                <input type="text" id="blessing-input" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-springRed" placeholder="输入新年祝福语" maxlength="30">
+            </div>
+            <button id="save-blessing" class="w-full mt-2 px-4 py-2 rounded-lg bg-springRed text-white hover:bg-darkRed transition-colors" onclick="saveBlessing()">保存祝福语</button>
+        </div>
+
+        <!-- 自定义样式模块 -->
+        <div class="mb-8">
+            <h4 class="text-lg font-semibold text-inkBlack mb-3">自定义样式</h4>
+            
+            <!-- 主题预设选择（新增默认按钮+5个主题预设） -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">主题预设（点击恢复默认样式）</label>
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <div class="theme-preset-option border border-gray-300 rounded-lg p-2 text-center active" data-theme="spring" onclick="selectThemePreset(this)">经典红金</div>
+                    <div class="theme-preset-option border border-gray-300 rounded-lg p-2 text-center" data-theme="ink" onclick="selectThemePreset(this)">水墨国风</div>
+                    <div class="theme-preset-option border border-gray-300 rounded-lg p-2 text-center" data-theme="cyber" onclick="selectThemePreset(this)">科技赛博</div>
+                    <div class="theme-preset-option border border-gray-300 rounded-lg p-2 text-center" data-theme="warm" onclick="selectThemePreset(this)">温馨暖冬</div>
+                    <div class="theme-preset-option border border-gray-300 rounded-lg p-2 text-center col-span-2" data-theme="retro" onclick="selectThemePreset(this)">复古日历</div>
+                </div>
+            </div>
+            
+            <!-- 背景颜色选择 -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">背景颜色</label>
+                <input type="color" id="bg-color-picker" class="w-full h-10 rounded-lg cursor-pointer" value="#D92121">
+            </div>
+            
+            <!-- 文字颜色选择 -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">祝福语文字颜色</label>
+                <input type="color" id="text-color-picker" class="w-full h-10 rounded-lg cursor-pointer" value="#FFF8DC">
+            </div>
+            
+            <!-- 字体选择 -->
+            <div class="mb-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">预设字体</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="font-option border border-gray-300 rounded-lg p-2 text-center active" data-font="font-kai" onclick="selectFont(this)">楷体</div>
+                    <div class="font-option border border-gray-300 rounded-lg p-2 text-center" data-font="font-song" onclick="selectFont(this)">宋体</div>
+                    <div class="font-option border border-gray-300 rounded-lg p-2 text-center" data-font="font-yahei" onclick="selectFont(this)">雅黑</div>
+                    <div class="font-option border border-gray-300 rounded-lg p-2 text-center" data-font="font-consolas" onclick="selectFont(this)">等宽</div>
+                    <div class="font-option border border-gray-300 rounded-lg p-2 text-center" data-font="font-comic" onclick="selectFont(this)">卡通</div>
+                    <div class="font-option border border-gray-300 rounded-lg p-2 text-center" data-font="font-maobi" onclick="selectFont(this)">毛笔</div>
+                </div>
+            </div>
+            <button id="save-style" class="w-full mt-2 px-4 py-2 rounded-lg bg-springRed text-white hover:bg-darkRed transition-colors" onclick="saveStyle()">保存样式设置</button>
+        </div>
+    </div>
+
+    <!-- 主内容卡片 -->
+    <div id="card" class="bg-cream/90 backdrop-blur-sm rounded-2xl p-6 sm:p-8 md:p-12 shadow-2xl border-4 border-gold max-w-3xl w-full relative z-10 transition-all duration-500 mx-auto">
+        <div class="text-center mb-10 md:mb-14">
+            <h1 id="title" class="text-[clamp(1.8rem,4vw,3.2rem)] font-kai font-bold text-springRed text-shadow-gold mb-6 transition-colors duration-500">
+                2026马年新春倒计时
+            </h1>
+            <p id="subtitle" class="text-[clamp(0.9rem,2vw,1.3rem)] font-song text-darkRed flex items-center justify-center gap-2 transition-colors duration-500">
+                <i class="fa fa-calendar-check-o text-gold"></i>
+                农历丙午年正月初一 · 公历2026年02月17日
+            </p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 mb-10 md:mb-14">
+            <!-- 天 -->
+            <div id="day-item" class="countdown-item bg-springRed/90 rounded-xl p-5 text-center text-white transition-colors duration-500">
+                <div class="flip-container">
+                    <div id="day-flip" class="flip-card">
+                        <div class="flip-front">
+                            <div id="days" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                        <div class="flip-back">
+                            <div id="days-back" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-[clamp(0.7rem,1.5vw,0.9rem)] uppercase tracking-wider mt-2 opacity-90">天</div>
+            </div>
+            <!-- 时 -->
+            <div id="hour-item" class="countdown-item bg-springRed/90 rounded-xl p-5 text-center text-white transition-colors duration-500">
+                <div class="flip-container">
+                    <div id="hour-flip" class="flip-card">
+                        <div class="flip-front">
+                            <div id="hours" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                        <div class="flip-back">
+                            <div id="hours-back" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-[clamp(0.7rem,1.5vw,0.9rem)] uppercase tracking-wider mt-2 opacity-90">时</div>
+            </div>
+            <!-- 分 -->
+            <div id="minute-item" class="countdown-item bg-springRed/90 rounded-xl p-5 text-center text-white transition-colors duration-500">
+                <div class="flip-container">
+                    <div id="minute-flip" class="flip-card">
+                        <div class="flip-front">
+                            <div id="minutes" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                        <div class="flip-back">
+                            <div id="minutes-back" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-[clamp(0.7rem,1.5vw,0.9rem)] uppercase tracking-wider mt-2 opacity-90">分</div>
+            </div>
+            <!-- 秒 -->
+            <div id="second-item" class="countdown-item bg-springRed/90 rounded-xl p-5 text-center text-white transition-colors duration-500">
+                <div class="flip-container">
+                    <div id="second-flip" class="flip-card">
+                        <div class="flip-front">
+                            <div id="seconds" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                        <div class="flip-back">
+                            <div id="seconds-back" class="text-[clamp(1.8rem,5vw,3.8rem)] font-bold font-kai">00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-[clamp(0.7rem,1.5vw,0.9rem)] uppercase tracking-wider mt-2 opacity-90">秒</div>
+            </div>
+        </div>
+
+        <!-- 春晚专题入口 -->
+        <a href="https://b23.tv/Of8TPnC" target="_blank" rel="noopener noreferrer" class="block mb-10">
+            <div id="spring-special" class="spring-special bg-gradient-to-r from-gold/20 to-springRed/20 rounded-xl p-6 border-2 border-gold/50 transition-all duration-500">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+                    <div class="text-center md:text-left">
+                        <h3 id="special-title" class="text-[clamp(1.1rem,2.5vw,1.4rem)] font-bold text-springRed mb-2 transition-colors duration-500">2026春晚专题</h3>
+                        <p id="special-desc" class="text-[clamp(0.8rem,1.8vw,1rem)] text-darkRed transition-colors duration-500">节目单 · 明星阵容 · 幕后花絮</p>
+                    </div>
+                    <button id="special-btn" class="px-5 py-2.5 rounded-full bg-springRed text-white flex items-center gap-2 transition-colors duration-500 whitespace-nowrap">
+                        <span>立即查看</span>
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </a>
+
+        <div class="text-center border-t-2 border-gold/50 pt-8 transition-colors duration-500">
+            <p id="blessing1" class="text-[clamp(1.1rem,2.5vw,1.7rem)] font-kai text-springRed text-shadow-red mb-4 transition-colors duration-500">
+                金马蹄轻迎新岁，瑞雪纷飞兆丰年
+            </p>
+            <p id="blessing2" class="text-[clamp(0.8rem,1.8vw,1.1rem)] text-darkRed opacity-80 transition-colors duration-500 leading-relaxed">
+                愿新的一年，平安喜乐，万事顺意，马到成功
+            </p>
+        </div>
+    </div>
+
+    <footer id="footer" class="mt-10 text-cream/70 text-sm text-center transition-colors duration-500">
+        <p>© 2026 新春倒计时 · 愿所有美好如期而至</p>
+    </footer>
+
+    <script>
+        // 1. 基础配置
+        const targetDate = new Date(2026, 1, 17, 0, 0, 0, 0);
+        const targetTimeStamp = targetDate.getTime();
+        let snowEnabled = true;
+        let lastCountdown = { days: '00', hours: '00', minutes: '00', seconds: '00' };
+        let countdownInterval;
+        // 保存默认祝福语和当前样式配置
+        const DEFAULT_BLESSING = "金马蹄轻迎新岁，瑞雪纷飞兆丰年";
+        let currentFontClass = "font-kai";
+        let currentThemePreset = "spring";
+
+        // 2. 主题配置（保持不变）
+        const themes = {
+            spring: {
+                bodyClass: 'bg-gradient-spring',
+                cardClass: 'bg-cream/90 border-gold',
+                titleClass: 'text-springRed text-shadow-gold font-kai',
+                subtitleClass: 'text-darkRed font-song',
+                subtitleIcon: 'text-gold',
+                countdownItemClass: 'bg-springRed/90 text-white',
+                numberFont: 'font-kai',
+                borderClass: 'border-gold/50',
+                blessing1Class: 'text-springRed text-shadow-red font-kai',
+                blessing2Class: 'text-darkRed opacity-80 font-song',
+                footerClass: 'text-cream/70 font-song',
+                snowColor: 'text-cream/80',
+                fireworkColors: ['#FFD700', '#FFFFFF', '#FF6B6B', '#FFA500', '#FF1493'],
+                specialTitle: 'text-springRed',
+                specialDesc: 'text-darkRed',
+                specialBtn: 'bg-springRed text-white',
+                specialCard: 'bg-gradient-to-r from-gold/20 to-springRed/20 border-gold/50',
+                bgColor: '#D92121',
+                textColor: '#FFF8DC'
+            },
+            ink: {
+                bodyClass: 'bg-gradient-ink',
+                cardClass: 'bg-white/90 border-inkBlack backdrop-blur-md',
+                titleClass: 'text-inkBlack font-maobi',
+                subtitleClass: 'text-inkGray font-maobi',
+                subtitleIcon: 'text-inkBlack',
+                countdownItemClass: 'bg-inkBlack/90 text-white',
+                numberFont: 'font-maobi',
+                borderClass: 'border-inkBlack/50',
+                blessing1Class: 'text-inkBlack font-maobi',
+                blessing2Class: 'text-inkGray font-maobi',
+                footerClass: 'text-inkGray/70 font-maobi',
+                snowColor: 'text-inkBlack/60',
+                fireworkColors: ['#2C2C2C', '#6B7280', '#9CA3AF', '#D1D5DB', '#FFFFFF'],
+                specialTitle: 'text-inkBlack',
+                specialDesc: 'text-inkGray',
+                specialBtn: 'bg-inkBlack text-white',
+                specialCard: 'bg-gradient-to-r from-inkBlack/10 to-inkGray/20 border-inkBlack/50',
+                bgColor: '#F3F4F6',
+                textColor: '#2C2C2C'
+            },
+            cyber: {
+                bodyClass: 'bg-gradient-cyber',
+                cardClass: 'bg-cyberDark/80 border-cyberBlue backdrop-blur-md',
+                titleClass: 'text-cyberBlue text-shadow-cyber font-inter',
+                subtitleClass: 'text-cyberPurple font-inter',
+                subtitleIcon: 'text-cyberBlue',
+                countdownItemClass: 'bg-cyberDark/90 text-cyberBlue border border-cyberPurple',
+                numberFont: 'font-inter',
+                borderClass: 'border-cyberBlue/50',
+                blessing1Class: 'text-cyberPurple text-shadow-cyber font-inter',
+                blessing2Class: 'text-cyberBlue/80 font-inter',
+                footerClass: 'text-cyberBlue/50 font-inter',
+                snowColor: 'text-cyberBlue/70',
+                fireworkColors: ['#00F0FF', '#9D00FF', '#FF0080', '#00FF9D', '#FFFFFF'],
+                specialTitle: 'text-cyberBlue',
+                specialDesc: 'text-cyberPurple',
+                specialBtn: 'bg-cyberPurple text-white',
+                specialCard: 'bg-gradient-to-r from-cyberBlue/20 to-cyberPurple/20 border-cyberBlue/50',
+                bgColor: '#12141D',
+                textColor: '#00F0FF'
+            },
+            warm: {
+                bodyClass: 'bg-gradient-warm',
+                cardClass: 'bg-warmCream/90 border-warmOrange',
+                titleClass: 'text-warmBrown font-kai',
+                subtitleClass: 'text-warmOrange font-kai',
+                subtitleIcon: 'text-warmOrange',
+                countdownItemClass: 'bg-warmOrange/90 text-white',
+                numberFont: 'font-kai',
+                borderClass: 'border-warmOrange/50',
+                blessing1Class: 'text-warmBrown font-kai',
+                blessing2Class: 'text-warmOrange/80 font-kai',
+                footerClass: 'text-warmBrown/70 font-kai',
+                snowColor: 'text-warmOrange/70',
+                fireworkColors: ['#FF8C42', '#FFF4E9', '#FFB86C', '#E07A5F', '#F2CC8F'],
+                specialTitle: 'text-warmBrown',
+                specialDesc: 'text-warmOrange',
+                specialBtn: 'bg-warmOrange text-white',
+                specialCard: 'bg-gradient-to-r from-warmOrange/20 to-warmBrown/20 border-warmOrange/50',
+                bgColor: '#FFF4E9',
+                textColor: '#8B4513'
+            },
+            retro: {
+                bodyClass: 'bg-gradient-retro',
+                cardClass: 'bg-retroPaper border-retroBrown/70',
+                titleClass: 'text-retroBrown text-shadow-retro font-retro',
+                subtitleClass: 'text-retroBrown/80 font-retro',
+                subtitleIcon: 'text-retroRed',
+                countdownItemClass: 'bg-retroBrown/90 text-retroPaper',
+                numberFont: 'font-retro',
+                borderClass: 'border-retroBrown/50',
+                blessing1Class: 'text-retroBrown text-shadow-retro font-retro',
+                blessing2Class: 'text-retroBrown/80 font-retro',
+                footerClass: 'text-retroBrown/70 font-retro',
+                snowColor: 'text-retroBrown/60',
+                fireworkColors: ['#7A4024', '#F5EFE0', '#A62121', '#D9C7A8', '#FFFFFF'],
+                specialTitle: 'text-retroBrown',
+                specialDesc: 'text-retroBrown/80',
+                specialBtn: 'bg-retroRed text-white',
+                specialCard: 'bg-gradient-to-r from-retroBrown/10 to-retroRed/20 border-retroBrown/50',
+                bgColor: '#F5EFE0',
+                textColor: '#7A4024'
+            }
+        };
+        let currentTheme = 'spring';
+        let currentFireworkColors = themes.spring.fireworkColors;
+
+        // 3. 原有功能函数（修复一处语法错误）
+        function changeTheme(themeName) {
+            if (!themes[themeName]) return;
+            
+            currentTheme = themeName;
+            const theme = themes[themeName];
+            const elements = {
+                body: document.getElementById('body'),
+                card: document.getElementById('card'),
+                title: document.getElementById('title'),
+                subtitle: document.getElementById('subtitle'),
+                subtitleIcon: document.getElementById('subtitle').querySelector('i'),
+                dayItem: document.getElementById('day-item'),
+                hourItem: document.getElementById('hour-item'),
+                minuteItem: document.getElementById('minute-item'),
+                secondItem: document.getElementById('second-item'),
+                days: document.getElementById('days'),
+                daysBack: document.getElementById('days-back'),
+                hours: document.getElementById('hours'),
+                hoursBack: document.getElementById('hours-back'),
+                minutes: document.getElementById('minutes'),
+                minutesBack: document.getElementById('minutes-back'),
+                seconds: document.getElementById('seconds'),
+                secondsBack: document.getElementById('seconds-back'),
+                border: document.querySelector('.border-t-2'),
+                blessing1: document.getElementById('blessing1'),
+                blessing2: document.getElementById('blessing2'),
+                footer: document.getElementById('footer'),
+                specialTitle: document.getElementById('special-title'),
+                specialDesc: document.getElementById('special-desc'),
+                specialBtn: document.getElementById('special-btn'),
+                specialCard: document.getElementById('spring-special')
+            };
+            
+            // 先移除所有主题的类名
+            Object.values(themes).forEach(t => {
+                elements.body.classList.remove(t.bodyClass);
+                elements.card.classList.remove(...t.cardClass.split(' '));
+                elements.title.classList.remove(...t.titleClass.split(' '));
+                elements.subtitle.classList.remove(...t.subtitleClass.split(' '));
+                elements.subtitleIcon.classList.remove(...t.subtitleIcon.split(' '));
+                elements.dayItem.classList.remove(...t.countdownItemClass.split(' '));
+                elements.hourItem.classList.remove(...t.countdownItemClass.split(' '));
+                elements.minuteItem.classList.remove(...t.countdownItemClass.split(' '));
+                elements.secondItem.classList.remove(...t.countdownItemClass.split(' '));
+                elements.days.classList.remove(t.numberFont);
+                elements.daysBack.classList.remove(t.numberFont);
+                elements.hours.classList.remove(t.numberFont);
+                elements.hoursBack.classList.remove(t.numberFont);
+                elements.minutes.classList.remove(t.numberFont);
+                elements.minutesBack.classList.remove(t.numberFont);
+                elements.seconds.classList.remove(t.numberFont);
+                elements.secondsBack.classList.remove(t.numberFont);
+                elements.border.classList.remove(...t.borderClass.split(' '));
+                elements.blessing1.classList.remove(...t.blessing1Class.split(' '));
+                elements.blessing2.classList.remove(...t.blessing2Class.split(' '));
+                elements.footer.classList.remove(...t.footerClass.split(' '));
+                elements.specialTitle.classList.remove(t.specialTitle);
+                elements.specialDesc.classList.remove(t.specialDesc);
+                elements.specialBtn.classList.remove(...t.specialBtn.split(' '));
+                elements.specialCard.classList.remove(...t.specialCard.split(' '));
+            });
+            
+            // 添加当前主题的类名（修复原语法错误：t.subtitleClass → theme.subtitleClass）
+            elements.body.classList.add(...theme.bodyClass.split(' '));
+            elements.card.classList.add(...theme.cardClass.split(' '));
+            elements.title.classList.add(...theme.titleClass.split(' '));
+            elements.subtitle.classList.add(...theme.subtitleClass.split(' '));
+            elements.subtitleIcon.classList.add(...theme.subtitleIcon.split(' '));
+            elements.dayItem.classList.add(...theme.countdownItemClass.split(' '));
+            elements.hourItem.classList.add(...theme.countdownItemClass.split(' '));
+            elements.minuteItem.classList.add(...theme.countdownItemClass.split(' '));
+            elements.secondItem.classList.add(...theme.countdownItemClass.split(' '));
+            elements.days.classList.add(theme.numberFont);
+            elements.daysBack.classList.add(theme.numberFont);
+            elements.hours.classList.add(theme.numberFont);
+            elements.hoursBack.classList.add(theme.numberFont);
+            elements.minutes.classList.add(theme.numberFont);
+            elements.minutesBack.classList.add(theme.numberFont);
+            elements.seconds.classList.add(theme.numberFont);
+            elements.secondsBack.classList.add(theme.numberFont);
+            elements.border.classList.add(...theme.borderClass.split(' '));
+            elements.blessing1.classList.add(...theme.blessing1Class.split(' '));
+            elements.blessing2.classList.add(...theme.blessing2Class.split(' '));
+            elements.footer.classList.add(...theme.footerClass.split(' '));
+            elements.specialTitle.classList.add(theme.specialTitle);
+            elements.specialDesc.classList.add(theme.specialDesc);
+            elements.specialBtn.classList.add(...theme.specialBtn.split(' '));
+            elements.specialCard.classList.add(...theme.specialCard.split(' '));
+            
+            // 重置自定义样式覆盖，恢复主题原始样式
+            elements.body.style.background = '';
+            elements.blessing1.style.color = '';
+            
+            // 更新雪花颜色和烟花颜色
+            updateSnowColor(theme.snowColor);
+            currentFireworkColors = theme.fireworkColors;
+            
+            // 更新右上角主题按钮激活状态
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`theme-${themeName}`).classList.add('active');
+            
+            // 更新自定义面板中的主题预设选中状态和颜色拾取器值
+            updateCustomPanelTheme(themeName);
+        }
+
+        function toggleSnow() {
+            const snowContainer = document.getElementById('snow-container');
+            const toggleBtn = document.getElementById('snow-toggle');
+            const btnIcon = toggleBtn.querySelector('i');
+            const btnText = toggleBtn.querySelector('span');
+            
+            snowEnabled = !snowEnabled;
+            
+            if (snowEnabled) {
+                snowContainer.style.display = 'block';
+                btnIcon.className = 'fa fa-snowflake-o';
+                btnText.textContent = '关闭雪花';
+                updateSnowColor(themes[currentTheme].snowColor);
+            } else {
+                snowContainer.style.display = 'none';
+                btnIcon.className = 'fa fa-snowflake-o text-gray-400';
+                btnText.textContent = '开启雪花';
+            }
+            
+            toggleBtn.classList.toggle('opacity-70');
+        }
+
+        function updateSnowColor(colorClass) {
+            if (!snowEnabled) return;
+            document.querySelectorAll('.snowflake i').forEach(snow => {
+                snow.className = `fa fa-snowflake-o ${colorClass}`;
+            });
+        }
+
+        function triggerFlip(flipCardId, frontNumId, backNumId, newValue) {
+            const flipCard = document.getElementById(flipCardId);
+            const frontNum = document.getElementById(frontNumId);
+            const backNum = document.getElementById(backNumId);
+            
+            backNum.innerText = newValue;
+            flipCard.classList.add('flipping');
+            setTimeout(() => {
+                frontNum.innerText = newValue;
+                flipCard.classList.remove('flipping');
+            }, 600);
+        }
+
+        function updateCountdown() {
+            const nowTimeStamp = new Date().getTime();
+            let remainingMs = targetTimeStamp - nowTimeStamp;
+            remainingMs = Math.max(remainingMs, 0);
+            
+            const oneDayMs = 24 * 60 * 60 * 1000;
+            const oneHourMs = 60 * 60 * 1000;
+            const oneMinuteMs = 60 * 1000;
+            
+            const days = Math.floor(remainingMs / oneDayMs).toString().padStart(2, '0');
+            remainingMs = remainingMs % oneDayMs;
+            const hours = Math.floor(remainingMs / oneHourMs).toString().padStart(2, '0');
+            remainingMs = remainingMs % oneHourMs;
+            const minutes = Math.floor(remainingMs / oneMinuteMs).toString().padStart(2, '0');
+            remainingMs = remainingMs % oneMinuteMs;
+            const seconds = Math.floor(remainingMs / 1000).toString().padStart(2, '0');
+            
+            if (days !== lastCountdown.days) {
+                triggerFlip('day-flip', 'days', 'days-back', days);
+                lastCountdown.days = days;
+            }
+            if (hours !== lastCountdown.hours) {
+                triggerFlip('hour-flip', 'hours', 'hours-back', hours);
+                lastCountdown.hours = hours;
+            }
+            if (minutes !== lastCountdown.minutes) {
+                triggerFlip('minute-flip', 'minutes', 'minutes-back', minutes);
+                lastCountdown.minutes = minutes;
+            }
+            if (seconds !== lastCountdown.seconds) {
+                triggerFlip('second-flip', 'seconds', 'seconds-back', seconds);
+                lastCountdown.seconds = seconds;
+            }
+            
+            if (targetTimeStamp - nowTimeStamp < 0) {
+                clearInterval(countdownInterval);
+                alert('🎉 2026马年新春倒计时结束！新春快乐！');
+            }
+        }
+
+        function createSnowflakes() {
+            const snowContainer = document.getElementById('snow-container');
+            const snowflakeCount = window.innerWidth < 768 ? 30 : 60;
+            const currentSnowColor = themes[currentTheme].snowColor;
+
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                snowflake.innerHTML = `<i class="fa fa-snowflake-o ${currentSnowColor}"></i>`;
+                
+                const size = Math.random() * 10 + 10;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 10 + 10;
+                const delay = Math.random() * 10;
+
+                snowflake.style.fontSize = `${size}px`;
+                snowflake.style.left = `${left}%`;
+                snowflake.style.animationDuration = `${duration}s`;
+                snowflake.style.animationDelay = `${delay}s`;
+
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        function createFirework() {
+            const fireworkContainer = document.getElementById('firework-container');
+            const firework = document.createElement('div');
+            firework.classList.add('firework');
+
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight * 0.8;
+            const color = currentFireworkColors[Math.floor(Math.random() * currentFireworkColors.length)];
+
+            firework.style.left = `${x}px`;
+            firework.style.top = `${y}px`;
+            firework.style.backgroundColor = color;
+            firework.style.animationDuration = `${Math.random() * 1.5 + 0.5}s`;
+
+            fireworkContainer.appendChild(firework);
+            setTimeout(() => firework.remove(), 2000);
+        }
+
+        // 4. 新增自定义功能函数（扩展主题预设功能）
+        // 切换自定义面板显示/隐藏
+        function toggleCustomPanel() {
+            const panel = document.getElementById('custom-panel');
+            const overlay = document.getElementById('custom-overlay');
+            
+            panel.classList.toggle('show');
+            overlay.classList.toggle('show');
+            
+            // 显示面板时，填充当前祝福语到输入框
+            if (panel.classList.contains('show')) {
+                const currentBlessing = document.getElementById('blessing1').innerText;
+                document.getElementById('blessing-input').value = currentBlessing;
+            }
+        }
+
+        // 重置祝福语为默认值
+        function resetBlessing() {
+            document.getElementById('blessing-input').value = DEFAULT_BLESSING;
+            document.getElementById('blessing1').innerText = DEFAULT_BLESSING;
+        }
+
+        // 保存自定义祝福语
+        function saveBlessing() {
+            const inputVal = document.getElementById('blessing-input').value.trim();
+            if (!inputVal) {
+                alert('请输入有效的祝福语！');
+                return;
+            }
+            document.getElementById('blessing1').innerText = inputVal;
+            toggleCustomPanel();
+        }
+
+        // 选择字体
+        function selectFont(element) {
+            document.querySelectorAll('.font-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            element.classList.add('active');
+            currentFontClass = element.dataset.font;
+        }
+
+        // 选择主题预设（核心新增功能）
+        function selectThemePreset(element) {
+            // 移除所有预设选项的active状态
+            document.querySelectorAll('.theme-preset-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            // 添加当前选中预设的active状态
+            element.classList.add('active');
+            // 获取选中的主题名称并切换主题（同步更新所有样式+右上角按钮）
+            const themeName = element.dataset.theme;
+            currentThemePreset = themeName;
+            // 调用原有changeTheme函数，自动完成样式恢复+右上角按钮同步
+            changeTheme(themeName);
+        }
+
+        // 更新自定义面板中的主题预设和颜色拾取器值
+        function updateCustomPanelTheme(themeName) {
+            const theme = themes[themeName];
+            // 更新主题预设选中状态
+            document.querySelectorAll('.theme-preset-option').forEach(option => {
+                option.classList.remove('active');
+                if (option.dataset.theme === themeName) {
+                    option.classList.add('active');
+                }
+            });
+            // 更新颜色拾取器默认值为当前主题颜色
+            document.getElementById('bg-color-picker').value = theme.bgColor;
+            document.getElementById('text-color-picker').value = theme.textColor;
+            // 更新当前主题预设记录
+            currentThemePreset = themeName;
+        }
+
+        // 保存样式设置（背景色、文字色、字体）
+        function saveStyle() {
+            const bgColor = document.getElementById('bg-color-picker').value;
+            const textColor = document.getElementById('text-color-picker').value;
+            const blessing1 = document.getElementById('blessing1');
+            const body = document.getElementById('body');
+            
+            // 更新页面背景色（覆盖主题渐变，若需恢复主题只需选择对应预设）
+            body.style.background = bgColor;
+            // 更新祝福语文字色
+            blessing1.style.color = textColor;
+            // 更新祝福语字体
+            blessing1.classList.remove('font-kai', 'font-song', 'font-yahei', 'font-consolas', 'font-comic', 'font-maobi');
+            blessing1.classList.add(currentFontClass);
+            
+            toggleCustomPanel();
+        }
+
+        // 5. 初始化
+        window.addEventListener('load', () => {
+            createSnowflakes();
+            setInterval(createFirework, 1500);
+            
+            const toggleBtn = document.getElementById('snow-toggle');
+            toggleBtn.classList.add(`text-${themes[currentTheme].subtitleIcon.split('-')[1]}`);
+            
+            // 初始化自定义面板主题预设和颜色拾取器
+            updateCustomPanelTheme(currentTheme);
+            
+            updateCountdown();
+            countdownInterval = setInterval(updateCountdown, 1000);
+        });
+    </script>
+</body>
+</html>
